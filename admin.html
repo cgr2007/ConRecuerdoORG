@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="admin.js?v=1" defer></script>
+    <script src="admin.js?v=4" defer></script>
   </head>
   <body class="admin-page">
     <a class="skip-link" href="#admin-content">Saltar al contenido</a>
@@ -63,13 +63,29 @@
               <input id="activity-time" name="time" type="time" required />
             </div>
           </div>
-          <label class="admin-checkbox" for="activity-repeat">
-            <input id="activity-repeat" name="repeat" type="checkbox" />
-            <span>Repetir cada semana desde este día</span>
-          </label>
+          <label for="activity-repeat-mode">Repetición</label>
+          <select id="activity-repeat-mode" name="repeatMode">
+            <option value="none">Una sola vez</option>
+            <option value="every">Todas las semanas</option>
+            <option value="odd">Semanas impares (número ISO)</option>
+            <option value="even">Semanas pares (número ISO)</option>
+            <option value="selected">Elegir semanas concretas</option>
+          </select>
+          <div class="admin-repeat-until" id="repeat-until-field" hidden>
+            <label for="activity-repeat-until">Repetir hasta (opcional)</label>
+            <input id="activity-repeat-until" name="repeatUntil" type="date" />
+          </div>
+          <fieldset class="admin-week-selection" id="selected-weeks-field" hidden>
+            <legend>Elige las semanas</legend>
+            <p class="admin-field-hint">Indica una fecha final para mostrar las semanas disponibles.</p>
+            <div id="selected-weeks"></div>
+          </fieldset>
           <label for="activity-description">Detalles (opcional)</label>
           <textarea id="activity-description" name="description" rows="3" maxlength="500"></textarea>
-          <button class="button button-primary" type="submit">Añadir al calendario <span aria-hidden="true">↗</span></button>
+          <div class="admin-form-actions">
+            <button class="button button-primary" id="save-activity" type="submit">Añadir al calendario <span aria-hidden="true">↗</span></button>
+            <button class="button button-outline" id="cancel-edit" type="button" hidden>Cancelar edición</button>
+          </div>
         </form>
 
         <div class="admin-activity-heading">

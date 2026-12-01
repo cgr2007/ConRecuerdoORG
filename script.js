@@ -14,6 +14,13 @@ const monthTitle = document.querySelector("#month-title");
 const calendarStatus = document.querySelector("#calendar-status");
 const weeklyActivities = document.querySelector("#weekly-activities");
 const weeklyScheduleNote = document.querySelector("#weekly-schedule-note");
+const weeklyRange = document.querySelector("#weekly-range");
+const weeklyStatus = document.querySelector("#weekly-status");
+const calendarDayDetails = document.querySelector("#calendar-day-details");
+const selectedDayTitle = document.querySelector("#selected-day-title");
+const previousWeekButton = document.querySelector("#previous-week");
+const currentWeekButton = document.querySelector("#current-week");
+const nextWeekButton = document.querySelector("#next-week");
 const supabaseSettings = window.CON_RECUERDOS_SUPABASE || {};
 const supabaseConfigured = Boolean(supabaseSettings.url && supabaseSettings.anonKey);
 const scheduledActivities = new Map([
@@ -21,9 +28,15 @@ const scheduledActivities = new Map([
   [3, [{ time: "16:00", name: "Manualidades" }]],
 ]);
 let supabaseClient = null;
+let legacyActivitiesSchema = false;
 let calendarRequestId = 0;
+let weeklyRequestId = 0;
 let displayedMonth = new Date();
 displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), 1);
+let displayedWeekStart = new Date();
+displayedWeekStart.setDate(displayedWeekStart.getDate() - ((displayedWeekStart.getDay() + 6) % 7));
+let selectedCalendarDate = new Date();
+selectedCalendarDate = new Date(selectedCalendarDate.getFullYear(), selectedCalendarDate.getMonth(), selectedCalendarDate.getDate());
 
 if (supabaseConfigured && window.supabase?.createClient) {
   try {
@@ -39,39 +52,75 @@ function formatDatabaseDate(date) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function renderWeeklySchedule(activities) {
-  weeklyActivities.replaceChildren();
-  const sortedActivities = [...activities].sort((first, second) => {
-    const firstDate = new Date(`${first.activity_date}T00:00:00`);
-    const secondDate = new Date(`${second.activity_date}T00:00:00`);
-    const firstDay = firstDate.getDay() || 7;
-    const secondDay = secondDate.getDay() || 7;
-    return firstDay - secondDay || first.activity_time.localeCompare(second.activity_time);
-  });
+function getWeekStart(date) {
+  const monday = new Date(date);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  return monday;
+}
 
-  if (sortedActivities.length === 0) {
-    const emptyMessage = document.createElement("p");
-    emptyMessage.className = "weekly-empty";
-    emptyMessage.textContent = "No hay actividades semanales programadas.";
-    weeklyActivities.append(emptyMessage);
-  } else {
-    sortedActivities.forEach((activity) => {
+function getIsoWeekNumber(date) {
+  const thursday = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const weekday = thursday.getUTCDay() || 7;
+  thursday.setUTCDate(thursday.getUTCDate() + 4 - weekday);
+  const isoYear = thursday.getUTCFullYear();
+  const januaryFourth = new Date(Date.UTC(isoYear, 0, 4));
+  const firstMonday = new Date(januaryFourth);
+  firstMonday.setUTCDate(januaryFourth.getUTCDate() - ((januaryFourth.getUTCDay() + 6) % 7));
+  return Math.floor((thursday - firstMonday) / 604800000) + 1;
+}
+
+function renderWeeklySchedule(activitiesByDate, startDate) {
+  weeklyActivities.replaceChildren();
+  const endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate() + 6);
+  const formatRangeDate = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" });
+  weeklyRange.textContent = `${formatRangeDate.format(startDate)} – ${formatRangeDate.format(endDate)}`;
+
+  let eventCount = 0;
+  for (let dayOffset = 0; dayOffset < 7; dayOffset += 1) {
+    const date = new Date(startDate);
+    date.setDate(startDate.getDate() + dayOffset);
+    const activities = activitiesByDate.get(formatDatabaseDate(date)) || [];
+    if (activities.length === 0) continue;
+
+    const group = document.createElement("section");
+    group.className = "weekly-day-group";
+    const heading = document.createElement("h4");
+    heading.className = "weekly-day-heading";
+    heading.textContent = new Intl.DateTimeFormat("es-ES", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }).format(date);
+    group.append(heading);
+
+    activities.forEach((activity) => {
+      eventCount += 1;
       const item = document.createElement("article");
       item.className = "weekly-activity";
-      const day = document.createElement("span");
-      day.className = "weekly-day";
-      day.textContent = new Intl.DateTimeFormat("es-ES", {
-        weekday: "long",
-      }).format(new Date(`${activity.activity_date}T00:00:00`));
       const time = document.createElement("span");
       time.className = "weekly-time";
-      time.textContent = activity.activity_time.slice(0, 5);
+      time.textContent = activity.time;
       const title = document.createElement("span");
       title.className = "weekly-name";
-      title.textContent = activity.title;
-      item.append(day, time, title);
-      weeklyActivities.append(item);
+      title.textContent = activity.name;
+      item.append(time, title);
+      if (activity.description) {
+        const description = document.createElement("p");
+        description.className = "weekly-description";
+        description.textContent = activity.description;
+        item.append(description);
+      }
+      group.append(item);
     });
+    weeklyActivities.append(group);
+  }
+
+  if (eventCount === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "weekly-empty";
+    emptyMessage.textContent = "No hay actividades programadas para esta semana.";
+    weeklyActivities.append(emptyMessage);
   }
 
   const participation = document.createTextNode("¿Quieres participar? ");
@@ -79,9 +128,7 @@ function renderWeeklySchedule(activities) {
   contactLink.href = "#contacto";
   contactLink.textContent = "Hablemos";
   weeklyScheduleNote.replaceChildren(participation, contactLink);
-  if (sortedActivities.length > 0) {
-    weeklyScheduleNote.append(document.createTextNode(" y te contamos cómo."));
-  }
+  weeklyScheduleNote.append(document.createTextNode(" y te contamos cómo."));
 }
 
 async function getCalendarActivities(startDate, endDate) {
@@ -89,9 +136,15 @@ async function getCalendarActivities(startDate, endDate) {
   if (!supabaseConfigured) {
     for (let date = new Date(startDate); date <= endDate; date.setDate(date.getDate() + 1)) {
       const activities = scheduledActivities.get(date.getDay());
-      if (activities) activitiesByDate.set(formatDatabaseDate(date), activities);
+      if (activities) {
+        activitiesByDate.set(formatDatabaseDate(date), activities.map(({ time, name }) => ({
+          time,
+          name,
+          description: "",
+        })));
+      }
     }
-    return { activitiesByDate, recurringActivities: null };
+    return { activitiesByDate };
   }
 
   if (!supabaseClient) {
@@ -101,42 +154,78 @@ async function getCalendarActivities(startDate, endDate) {
   const [oneOffResult, recurringResult] = await Promise.all([
     supabaseClient
       .from("activities")
-      .select("activity_date, activity_time, title")
+      .select("activity_date, activity_time, title, description")
       .eq("repeat_weekly", false)
       .gte("activity_date", formatDatabaseDate(startDate))
       .lte("activity_date", formatDatabaseDate(endDate))
       .order("activity_time", { ascending: true }),
     supabaseClient
       .from("activities")
-      .select("activity_date, activity_time, title")
+      .select(legacyActivitiesSchema
+        ? "activity_date, activity_time, title, description"
+        : "activity_date, activity_time, title, description, repeat_mode, repeat_until, selected_week_starts")
       .eq("repeat_weekly", true)
       .lte("activity_date", formatDatabaseDate(endDate))
       .order("activity_time", { ascending: true }),
   ]);
 
   if (oneOffResult.error) throw oneOffResult.error;
-  if (recurringResult.error) throw recurringResult.error;
+  let recurringActivities = recurringResult.data;
+  if (recurringResult.error) {
+    if (recurringResult.error.code !== "42703") throw recurringResult.error;
+    legacyActivitiesSchema = true;
+    const legacyResult = await supabaseClient
+      .from("activities")
+      .select("activity_date, activity_time, title, description")
+      .eq("repeat_weekly", true)
+      .lte("activity_date", formatDatabaseDate(endDate))
+      .order("activity_time", { ascending: true });
+    if (legacyResult.error) throw legacyResult.error;
+    recurringActivities = legacyResult.data.map((activity) => ({
+      ...activity,
+      repeat_mode: "every",
+      repeat_until: null,
+      selected_week_starts: [],
+    }));
+  } else if (legacyActivitiesSchema) {
+    recurringActivities = recurringActivities.map((activity) => ({
+      ...activity,
+      repeat_mode: "every",
+      repeat_until: null,
+      selected_week_starts: [],
+    }));
+  }
 
   oneOffResult.data.forEach((activity) => {
     const activities = activitiesByDate.get(activity.activity_date) || [];
     activities.push({
       time: activity.activity_time.slice(0, 5),
       name: activity.title,
+      description: activity.description || "",
     });
     activitiesByDate.set(activity.activity_date, activities);
   });
 
-  recurringResult.data.forEach((activity) => {
+  recurringActivities.forEach((activity) => {
     const activityStartDate = new Date(`${activity.activity_date}T00:00:00`);
     const startWeekday = activityStartDate.getDay();
+    const selectedWeeks = new Set(activity.selected_week_starts || []);
     for (let date = new Date(startDate); date <= endDate; date.setDate(date.getDate() + 1)) {
       if (date < activityStartDate || date.getDay() !== startWeekday) continue;
+      const dateKey = formatDatabaseDate(date);
+      if (activity.repeat_until && dateKey > activity.repeat_until) continue;
+      const repeatMode = activity.repeat_mode || "every";
+      const weekStartKey = formatDatabaseDate(getWeekStart(date));
+      if (repeatMode === "odd" && getIsoWeekNumber(date) % 2 === 0) continue;
+      if (repeatMode === "even" && getIsoWeekNumber(date) % 2 !== 0) continue;
+      if (repeatMode === "selected" && !selectedWeeks.has(weekStartKey)) continue;
       const activities = activitiesByDate.get(formatDatabaseDate(date)) || [];
       activities.push({
         time: activity.activity_time.slice(0, 5),
         name: activity.title,
+        description: activity.description || "",
       });
-      activitiesByDate.set(formatDatabaseDate(date), activities);
+      activitiesByDate.set(dateKey, activities);
     }
   });
 
@@ -144,7 +233,62 @@ async function getCalendarActivities(startDate, endDate) {
     activities.sort((first, second) => first.time.localeCompare(second.time));
   });
 
-  return { activitiesByDate, recurringActivities: recurringResult.data };
+  return { activitiesByDate };
+}
+
+function renderSelectedDay(date, activitiesByDate) {
+  const dateKey = formatDatabaseDate(date);
+  const events = activitiesByDate.get(dateKey) || [];
+  calendarDayDetails.querySelector(".calendar-day-instruction")?.remove();
+  selectedDayTitle.textContent = new Intl.DateTimeFormat("es-ES", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+  calendarDayDetails.querySelectorAll(".calendar-detail-activity, .calendar-detail-empty")
+    .forEach((item) => item.remove());
+
+  if (events.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "calendar-detail-empty";
+    emptyMessage.textContent = "No hay actividades programadas para este día.";
+    calendarDayDetails.append(emptyMessage);
+    return;
+  }
+
+  events.forEach(({ time, name, description }) => {
+    const item = document.createElement("article");
+    item.className = "calendar-detail-activity";
+    const title = document.createElement("strong");
+    title.textContent = `${time} · ${name}`;
+    item.append(title);
+    if (description) {
+      const detail = document.createElement("p");
+      detail.textContent = description;
+      item.append(detail);
+    }
+    calendarDayDetails.append(item);
+  });
+}
+
+async function renderWeeklyAgenda() {
+  const requestId = ++weeklyRequestId;
+  const endDate = new Date(displayedWeekStart);
+  endDate.setDate(endDate.getDate() + 6);
+  weeklyStatus.textContent = "Cargando actividades...";
+  try {
+    const { activitiesByDate } = await getCalendarActivities(displayedWeekStart, endDate);
+    if (requestId !== weeklyRequestId) return;
+    renderWeeklySchedule(activitiesByDate, displayedWeekStart);
+    weeklyStatus.textContent = "";
+  } catch (error) {
+    console.error("No se pudo cargar la agenda semanal:", error);
+    if (requestId !== weeklyRequestId) return;
+    weeklyActivities.replaceChildren();
+    weeklyScheduleNote.textContent = "No se pudo cargar la agenda semanal. Inténtalo de nuevo más tarde.";
+    weeklyStatus.textContent = "No se pudieron cargar las actividades.";
+  }
 }
 
 async function renderCalendar() {
@@ -156,7 +300,7 @@ async function renderCalendar() {
   lastVisibleDate.setDate(firstVisibleDate.getDate() + 41);
   const requestId = ++calendarRequestId;
   const today = new Date();
-  const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+  const todayKey = formatDatabaseDate(today);
   const monthLabel = new Intl.DateTimeFormat("es-ES", {
     month: "long",
     year: "numeric",
@@ -174,13 +318,12 @@ async function renderCalendar() {
       calendarStatus.textContent = "No se pudieron cargar las actividades. Inténtalo de nuevo más tarde.";
       if (supabaseConfigured) {
         weeklyActivities.replaceChildren();
-        weeklyScheduleNote.textContent = "No se pudo cargar el horario semanal.";
+        weeklyScheduleNote.textContent = "No se pudo cargar la agenda semanal.";
       }
     }
     return;
   }
   if (requestId !== calendarRequestId) return;
-  if (supabaseConfigured) renderWeeklySchedule(calendarData.recurringActivities);
 
   const weeks = [];
   let eventCount = 0;
@@ -194,16 +337,19 @@ async function renderCalendar() {
       date.setDate(firstVisibleDate.getDate() + weekIndex * 7 + dayIndex);
       const events = calendarData.activitiesByDate.get(formatDatabaseDate(date)) || [];
       if (date.getMonth() === month) eventCount += events.length;
-      const dateKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+      const dateKey = formatDatabaseDate(date);
+      const selectedDateKey = formatDatabaseDate(selectedCalendarDate);
       const day = document.createElement("div");
       day.className = "calendar-day";
       day.setAttribute("role", "gridcell");
+      day.setAttribute("aria-selected", String(dateKey === selectedDateKey));
 
       if (date.getMonth() !== month) day.classList.add("is-outside");
       if (dateKey === todayKey) {
         day.classList.add("is-today");
         day.setAttribute("aria-current", "date");
       }
+      if (dateKey === selectedDateKey) day.classList.add("is-selected");
 
       const dateLabel = new Intl.DateTimeFormat("es-ES", {
         weekday: "long",
@@ -212,12 +358,16 @@ async function renderCalendar() {
         year: "numeric",
       }).format(date);
       const eventLabel = events.map(({ time, name }) => `${time}, ${name}`).join("; ");
-      day.setAttribute("aria-label", eventLabel ? `${dateLabel}: ${eventLabel}` : dateLabel);
+      const dayButton = document.createElement("button");
+      dayButton.className = "calendar-day-button";
+      dayButton.type = "button";
+      dayButton.setAttribute("aria-pressed", String(dateKey === selectedDateKey));
+      dayButton.setAttribute("aria-label", eventLabel ? `${dateLabel}: ${eventLabel}` : dateLabel);
 
       const dateNumber = document.createElement("span");
       dateNumber.className = "calendar-date";
       dateNumber.textContent = String(date.getDate());
-      day.append(dateNumber);
+      dayButton.append(dateNumber);
 
       events.forEach(({ time, name }) => {
         const event = document.createElement("span");
@@ -226,15 +376,32 @@ async function renderCalendar() {
         eventTime.className = "calendar-event-time";
         eventTime.textContent = time;
         event.append(eventTime, document.createTextNode(name));
-        day.append(event);
+        dayButton.append(event);
       });
 
+      dayButton.addEventListener("click", () => {
+        selectedCalendarDate = new Date(date);
+        if (date.getMonth() !== displayedMonth.getMonth() || date.getFullYear() !== displayedMonth.getFullYear()) {
+          displayedMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+          renderCalendar();
+          return;
+        }
+        calendarDays.querySelectorAll(".calendar-day").forEach((calendarDay) => {
+          const isSelected = calendarDay === day;
+          calendarDay.classList.toggle("is-selected", isSelected);
+          calendarDay.setAttribute("aria-selected", String(isSelected));
+          calendarDay.querySelector(".calendar-day-button").setAttribute("aria-pressed", String(isSelected));
+        });
+        renderSelectedDay(selectedCalendarDate, calendarData.activitiesByDate);
+      });
+      day.append(dayButton);
       week.append(day);
     }
     weeks.push(week);
   }
 
   calendarDays.replaceChildren(...weeks);
+  renderSelectedDay(selectedCalendarDate, calendarData.activitiesByDate);
   if (supabaseConfigured && eventCount === 0) {
     calendarStatus.textContent = "No hay actividades programadas para este mes.";
   }
@@ -242,14 +409,32 @@ async function renderCalendar() {
 
 document.querySelector("#previous-month").addEventListener("click", () => {
   displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() - 1, 1);
+  selectedCalendarDate = new Date(displayedMonth);
   renderCalendar();
 });
 
 document.querySelector("#next-month").addEventListener("click", () => {
   displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 1);
+  selectedCalendarDate = new Date(displayedMonth);
   renderCalendar();
 });
 
+previousWeekButton.addEventListener("click", () => {
+  displayedWeekStart.setDate(displayedWeekStart.getDate() - 7);
+  renderWeeklyAgenda();
+});
+
+currentWeekButton.addEventListener("click", () => {
+  displayedWeekStart = getWeekStart(new Date());
+  renderWeeklyAgenda();
+});
+
+nextWeekButton.addEventListener("click", () => {
+  displayedWeekStart.setDate(displayedWeekStart.getDate() + 7);
+  renderWeeklyAgenda();
+});
+
+renderWeeklyAgenda();
 renderCalendar();
 
 menuToggle.addEventListener("click", () => {

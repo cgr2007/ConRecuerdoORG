@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="script.js?v=13" defer></script>
+    <script src="script.js?v=15" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -157,8 +157,14 @@
         </div>
         <div class="schedule-layout">
           <section class="weekly-schedule" aria-labelledby="weekly-title">
-            <p class="schedule-kicker">Cada semana</p>
+            <p class="schedule-kicker">Planifica y participa</p>
             <h3 id="weekly-title">Agenda semanal</h3>
+            <div class="weekly-controls" aria-label="Cambiar de semana">
+              <button class="calendar-button" id="previous-week" type="button" aria-label="Semana anterior">←</button>
+              <p id="weekly-range" aria-live="polite"></p>
+              <button class="calendar-button" id="current-week" type="button">Esta semana</button>
+              <button class="calendar-button" id="next-week" type="button" aria-label="Semana siguiente">→</button>
+            </div>
             <div id="weekly-activities">
               <article class="weekly-activity">
                 <span class="weekly-day">Lunes</span>
@@ -172,6 +178,7 @@
               </article>
             </div>
             <p class="schedule-note" id="weekly-schedule-note">¿Quieres participar? <a href="#contacto">Hablemos</a> y te contamos cómo.</p>
+            <p class="calendar-status" id="weekly-status" role="status" aria-live="polite"></p>
           </section>
           <section class="monthly-schedule" aria-labelledby="month-title">
             <div class="calendar-heading">
@@ -194,6 +201,10 @@
               <div class="calendar-days" id="calendar-days"></div>
             </div>
             <p class="calendar-status" id="calendar-status" role="status" aria-live="polite"></p>
+            <section class="calendar-day-details" id="calendar-day-details" aria-live="polite" aria-labelledby="selected-day-title">
+              <h4 id="selected-day-title">Selecciona un día</h4>
+              <p class="calendar-day-instruction">Consulta aquí las actividades y sus detalles.</p>
+            </section>
           </section>
         </div>
       </section>
@@ -225,8 +236,8 @@
             </p>
             <div class="contact-details">
               <p><span aria-hidden="true">✉</span> <strong>Correo</strong><br /><a href="mailto:cgrpages@gmail.com">cgrpages@gmail.com</a></p>
-              <p><span aria-hidden="true">⌖</span> <strong>Dirección</strong><br /><span>Añadir dirección de la asociación</span></p>
-              <p><span aria-hidden="true">◷</span> <strong>Horario</strong><br /><span>Consultar disponibilidad</span></p>
+              <p><span aria-hidden="true">⌖</span> <strong>Dirección</strong><br /><span>Calle Ejemplo, 12 · 28012 Madrid</span></p>
+              <p><span aria-hidden="true">◷</span> <strong>Horario</strong><br /><span>Lunes a viernes, 9:00–14:00 y 16:00–19:00</span></p>
             </div>
           </div>
           <form class="contact-form" id="contact-form">
