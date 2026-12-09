@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="ConRecuerdos.ong — Cada hora cuenta. Ficha tu jornada y dedica tu tiempo a lo que importa.">
+  <title>Mi jornada · ConRecuerdos.ong</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <style>
+    :root{--ink:#202b28;--muted:#7f8a84;--line:#e9ede8;--paper:#fff;--canvas:#f7f8f5;--green:#236c56;--green2:#2f8769;--mint:#e3f2e9;--orange:#ed9d64;--shadow:0 12px 36px rgba(37,58,47,.055);font-family:'DM Sans',sans-serif;color:var(--ink);font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0;background:var(--canvas);min-height:100vh}button{font:inherit}a{color:inherit;text-decoration:none}.shell{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr)}
+    .sidebar{background:#fff;border-right:1px solid var(--line);padding:27px 17px 20px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:11px;padding:0 10px;margin-bottom:38px}.brandmark{width:39px;height:39px;background:var(--green);border-radius:13px;display:grid;place-items:center;color:white}.brandname{font:800 16px Manrope,sans-serif;letter-spacing:-.7px}.brandname span{color:var(--green)}.brandtag{font-size:9px;font-weight:700;letter-spacing:1.5px;color:#9aa49d;margin-top:2px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.3px;font-weight:700;color:#a0aaa3;padding:0 12px;margin:0 0 11px}.nav{display:grid;gap:5px}.nav a{height:45px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:11px;color:#78837c;font-weight:600;font-size:13px;transition:.18s}.nav a:hover{background:#f5f8f5;color:var(--ink)}.nav a.active{background:#eaf4ed;color:var(--green);font-weight:700}.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.nav .counter{margin-left:auto;font-size:10px;color:#fff;background:#d9a077;min-width:19px;height:19px;border-radius:20px;display:grid;place-items:center}.side-bottom{margin-top:auto}.help-card{border:1px solid #edf0eb;border-radius:14px;background:#fafbf9;padding:15px;margin:16px 3px 16px}.help-icon{width:29px;height:29px;border-radius:10px;background:#f8ede2;color:#bf7442;display:grid;place-items:center;margin-bottom:12px}.help-card b{display:block;font-size:12px;margin-bottom:5px}.help-card p{font-size:10px;color:var(--muted);line-height:1.55;margin:0 0 12px}.help-card a{font-size:11px;color:var(--green);font-weight:700}.profile{border-top:1px solid var(--line);padding:17px 7px 0;display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;background:#ead5c3;color:#775842;display:grid;place-items:center;font-size:11px;font-weight:700}.profile-info{min-width:0;flex:1}.profile-info b{display:block;font-size:11px}.profile-info span{font-size:10px;color:var(--muted)}.dots{color:#8d9890;letter-spacing:2px;font-size:13px}
+    main{min-width:0;padding:0 46px 45px}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;margin:0 0 31px}.crumb{font-size:12px;color:#98a19b}.crumb strong{color:var(--ink);font-weight:600}.top-actions{display:flex;align-items:center;gap:18px}.icon-btn{position:relative;width:34px;height:34px;border:0;background:transparent;color:#66736b;display:grid;place-items:center;cursor:pointer;border-radius:10px}.icon-btn:hover{background:#eef2ee}.icon-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.dot-alert{width:6px;height:6px;background:#e8935b;border:1.5px solid var(--canvas);border-radius:50%;position:absolute;top:6px;right:6px}.top-avatar{width:31px;height:31px;border-radius:50%;background:#ead5c3;color:#775842;display:grid;place-items:center;font-size:10px;font-weight:700}
+    .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:25px}.eyebrow{display:flex;align-items:center;gap:8px;color:var(--green);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:9px}.eyebrow i{width:6px;height:6px;background:#80b591;border-radius:50%}h1{font:700 28px Manrope,sans-serif;letter-spacing:-1.25px;margin:0}.subhead{font-size:12px;color:#89948d;margin:7px 0 0}.date-pill{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:11px;color:#68756d;display:flex;gap:8px;align-items:center}.date-pill svg{width:15px;height:15px;stroke:var(--green);fill:none;stroke-width:1.7}
+    .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.94fr);gap:18px}.card{background:var(--paper);border:1px solid #edf0eb;border-radius:16px;box-shadow:var(--shadow)}.clock-card{padding:25px 27px 22px;position:relative;overflow:hidden;min-height:310px}.clock-card:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#edf7ef 0%,rgba(237,247,239,0) 70%);right:-55px;top:-75px;pointer-events:none}.clock-label{font-size:11px;color:#87928a;font-weight:600;position:relative;z-index:1}.live-time{font:700 clamp(48px,6vw,66px) Manrope,sans-serif;letter-spacing:-4px;line-height:1;margin:17px 0 9px;position:relative;z-index:1;font-variant-numeric:tabular-nums}.live-time span{font-size:.48em;letter-spacing:-1px;color:#7d8981;margin-left:4px}.live-date{font-size:12px;color:#8d9890;position:relative;z-index:1}.clock-divider{height:1px;background:#edf0eb;margin:23px 0 18px}.clock-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:1}.status{display:flex;align-items:center;gap:9px}.status-orb{height:9px;width:9px;border-radius:50%;background:#b9c4bc;box-shadow:0 0 0 4px #f0f3f0}.status.on .status-orb{background:#56a578;box-shadow:0 0 0 4px #e7f4eb}.status b{display:block;font-size:11px}.status small{display:block;font-size:10px;color:#929b94;margin-top:3px}.clock-actions{display:flex;gap:9px}.primary-btn,.pause-btn{border:0;border-radius:10px;padding:12px 17px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,background .15s}.primary-btn{background:var(--green);color:#fff;min-width:133px;box-shadow:0 5px 12px #236c5624}.primary-btn:hover{background:#1a5a46;transform:translateY(-1px)}.primary-btn svg,.pause-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pause-btn{background:#f4f6f3;color:#56645b}.pause-btn:hover{background:#eaf0e9}.pause-btn:disabled{opacity:.4;cursor:not-allowed}.session-note{font-size:10px;color:#9ba49d;margin-top:13px;position:relative;z-index:1}
+    .week-card{padding:23px 23px 18px;min-height:310px}.card-heading{display:flex;justify-content:space-between;align-items:center}.card-heading h2{font:700 14px Manrope,sans-serif;letter-spacing:-.3px;margin:0}.card-heading button{border:0;background:none;color:#8d9890;cursor:pointer;font-size:10px}.week-total{display:flex;align-items:baseline;gap:6px;margin:21px 0 17px}.week-total strong{font:700 27px Manrope,sans-serif;letter-spacing:-1px}.week-total span{font-size:10px;color:#96a098}.week-total .target{margin-left:auto;color:#839087;font-size:10px}.chart{height:128px;display:flex;align-items:stretch;justify-content:space-between;gap:9px;border-bottom:1px solid #edf0eb;padding:0 4px;position:relative}.chart:before,.chart:after{content:"";position:absolute;left:0;right:0;border-top:1px dashed #eff2ee}.chart:before{top:33%}.chart:after{top:66%}.day{flex:1;display:flex;align-items:center;flex-direction:column;justify-content:flex-end;z-index:1}.bar-wrap{height:102px;width:100%;display:flex;align-items:flex-end;justify-content:center}.bar{width:min(22px,72%);border-radius:6px 6px 2px 2px;background:#dceee0;transition:height .35s}.bar.today{background:var(--green)}.bar.future{background:#f0f2ee}.day label{font-size:9px;color:#9aa39d;margin:8px 0 10px}.week-foot{display:flex;justify-content:space-between;align-items:center;padding-top:13px;font-size:10px;color:#939e96}.week-foot b{color:var(--green);font-weight:700}
+    .lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.94fr);gap:18px;margin-top:18px}.activity-card{padding:22px 24px 10px;min-height:269px}.activity-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.activity-head h2{font:700 14px Manrope,sans-serif;margin:0;letter-spacing:-.3px}.link-btn{border:0;background:none;color:var(--green);font-size:10px;font-weight:700;cursor:pointer}.activity-summary{font-size:10px;color:#9aa49d;margin-top:6px}.records{margin-top:15px}.record{display:grid;grid-template-columns:37px 1fr auto;align-items:center;gap:11px;padding:11px 0;border-top:1px solid #f0f2ef}.record-icon{height:32px;width:32px;border-radius:10px;background:#edf5ef;color:var(--green);display:grid;place-items:center}.record-icon.out{background:#f8eee7;color:#bd8157}.record-icon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.record-main b{display:block;font-size:11px;font-weight:600}.record-main small{display:block;font-size:9px;color:#9aa39c;margin-top:3px}.record-time{text-align:right;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}.record-time small{display:block;font-weight:400;font-size:9px;color:#9aa39c;margin-top:3px}.empty-records{text-align:center;color:#929d95;font-size:11px;padding:32px 0}.quote-card{padding:22px 23px;min-height:269px;background:#edf4ec;position:relative;overflow:hidden;border:1px solid #e5ede4}.quote-card:after{content:"";position:absolute;width:150px;height:150px;border:1px solid #d7e5d7;border-radius:50%;right:-52px;bottom:-65px;box-shadow:0 0 0 18px #edf4ec,0 0 0 19px #d7e5d7,0 0 0 39px #edf4ec,0 0 0 40px #d7e5d7}.quote-mark{color:#96b79e;font:700 42px Georgia,serif;height:40px}.quote-card blockquote{font:600 18px/1.45 Manrope,sans-serif;letter-spacing:-.55px;margin:8px 0 20px;max-width:265px;position:relative;z-index:1}.quote-card blockquote em{font-style:normal;color:var(--green)}.quote-by{font-size:10px;color:#78887b;position:relative;z-index:1}.quote-sprig{position:absolute;right:24px;top:21px;color:#b4cbb6}.footer{display:flex;justify-content:space-between;padding:24px 2px 0;font-size:9px;color:#a0aaa3}.footer b{color:#75847a;font-weight:600}.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,15px);opacity:0;background:#263b31;color:white;padding:12px 17px;border-radius:10px;font-size:12px;box-shadow:0 8px 25px #24382e33;transition:.25s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:980px){.shell{grid-template-columns:72px minmax(0,1fr)}.sidebar{padding:22px 10px}.brand{justify-content:center;padding:0;margin-bottom:35px}.brandcopy,.nav-label,.nav a span,.help-card,.profile-info,.dots{display:none}.nav a{justify-content:center;padding:0}.nav .counter{display:grid;position:absolute;margin-left:30px;margin-top:-23px}.profile{justify-content:center;padding:16px 0 0}.grid,.lower{grid-template-columns:minmax(0,1.3fr) minmax(250px,.9fr)}main{padding:0 25px 35px}}
+    @media(max-width:700px){.shell{display:block}.sidebar{height:61px;position:fixed;z-index:5;top:auto;bottom:0;left:0;right:0;padding:6px 14px;border-right:0;border-top:1px solid var(--line);display:block}.brand,.nav-label,.side-bottom{display:none}.nav{display:flex;justify-content:space-around;align-items:center;height:48px}.nav a{width:45px;height:43px}.nav a.active{background:#eaf4ed}.nav .counter{display:none}main{padding:0 17px 90px}.topbar{height:59px;margin-bottom:22px}.crumb{font-size:11px}.top-actions{gap:9px}.page-head{align-items:flex-start;gap:10px;flex-direction:column;margin-bottom:19px}h1{font-size:25px}.date-pill{font-size:10px;padding:8px 10px}.grid,.lower{grid-template-columns:1fr;gap:13px}.clock-card{padding:21px 20px 19px;min-height:285px}.live-time{font-size:58px}.week-card{min-height:287px}.chart{height:117px}.activity-card{padding:20px 19px 9px}.quote-card{min-height:230px}.footer{padding-top:17px}.footer span:last-child{display:none}}
+    @media(max-width:390px){.clock-footer{align-items:flex-start;flex-direction:column}.clock-actions{width:100%}.primary-btn,.pause-btn{flex:1}.clock-card{min-height:320px}.live-time{font-size:54px}.date-pill{font-size:9px}}
+    [hidden]{display:none!important}.login-screen{min-height:100vh;display:grid;grid-template-columns:1.08fr .92fr;background:#f7f8f5}.login-story{background:#225f4c;color:#fff;padding:54px clamp(30px,7vw,100px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}.login-story:before,.login-story:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;width:530px;height:530px;right:-210px;top:18%;box-shadow:0 0 0 48px #ffffff08,0 0 0 95px #ffffff06}.login-story:after{width:340px;height:340px;right:-116px;top:28%;box-shadow:none}.login-brand{display:flex;align-items:center;gap:11px;z-index:1}.login-brand .brandmark{background:#ffffff20}.login-brand .brandname{color:#fff}.login-brand .brandname span{color:#c7e7ca}.login-brand .brandtag{color:#c2d9ca}.story-copy{max-width:480px;z-index:1;margin:30px 0}.story-kicker{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#c8e2cd;font-weight:700}.story-copy h1{font:700 clamp(34px,4.7vw,57px)/1.12 Manrope,sans-serif;letter-spacing:-2.6px;margin:16px 0}.story-copy h1 em{font-style:normal;color:#f1b381}.story-copy p{max-width:380px;font-size:14px;line-height:1.8;color:#d1e2d7;margin:0}.story-foot{color:#c2d9ca;font-size:10px;z-index:1}.login-panel{display:grid;place-items:center;padding:35px}.login-box{width:min(390px,100%)}.login-box .eyebrow{margin-bottom:13px}.login-box h2{font:700 28px Manrope,sans-serif;letter-spacing:-1.1px;margin:0 0 8px}.login-intro{font-size:12px;color:#869289;line-height:1.6;margin:0 0 26px}.field{display:block;margin:0 0 16px}.field span{display:block;font-size:11px;font-weight:700;margin-bottom:7px;color:#45554b}.field input{height:46px;width:100%;border:1px solid #dfe6df;border-radius:10px;background:#fff;padding:0 13px;font:13px 'DM Sans',sans-serif;color:var(--ink);outline:none;transition:.15s}.field input:focus{border-color:#72a789;box-shadow:0 0 0 3px #e4f1e7}.field input::placeholder{color:#b3bcb5}.login-error{font-size:11px;color:#b75246;min-height:17px;margin:-3px 0 10px}.login-submit{width:100%;height:46px;border:0;border-radius:10px;background:var(--green);color:#fff;font:700 12px 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 5px 12px #236c5624;transition:.15s}.login-submit:hover{background:#1a5a46;transform:translateY(-1px)}.login-hint{display:flex;gap:9px;align-items:flex-start;padding:12px 13px;border-radius:10px;background:#edf4ec;color:#6c7d70;font-size:10px;line-height:1.5;margin-top:17px}.login-hint svg{width:15px;height:15px;flex:none;stroke:#488261;fill:none;stroke-width:1.7}.login-signoff{margin-top:30px;text-align:center;font-size:10px;color:#a1aaa3}.login-signoff b{color:#75847a}
+    @media(max-width:700px){.login-screen{grid-template-columns:1fr}.login-story{min-height:255px;padding:25px 24px 20px}.login-story:before{width:370px;height:370px;right:-220px;top:5%}.login-story:after{display:none}.login-brand .brandmark{width:34px;height:34px}.story-copy{margin:30px 0 18px}.story-copy h1{font-size:33px;letter-spacing:-1.5px;margin:10px 0}.story-copy p{font-size:12px}.story-foot{display:none}.login-panel{padding:30px 23px 45px;align-items:start}.login-box h2{font-size:25px}}
+  .week-progress{height:5px;border-radius:20px;background:#edf1eb;overflow:hidden;margin:11px 0 7px}.week-progress i{height:100%;width:0;display:block;border-radius:20px;background:linear-gradient(90deg,#80b491,#236c56);transition:width .3s}
+  </style>
+</head>
+<body>
+<section class="login-screen" id="login-screen">
+  <div class="login-story">
+    <a class="login-brand" href="#"><div class="brandmark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.1s-7.5-4.6-7.5-10A4.1 4.1 0 0 1 12 7.7a4.1 4.1 0 0 1 7.5 2.4c0 5.4-7.5 10-7.5 10Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.7 12.2h2l1.1-2.1 1.5 4 1-1.9h1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="brandname">Con<span>Recuerdos</span></div><div class="brandtag">ONG · CUIDAR ES RECORDAR</div></div></a>
+    <div class="story-copy"><div class="story-kicker">Tu tiempo también deja huella</div><h1>Gracias por estar.<br><em>Y por cuidar.</em></h1><p>Cada día que compartes aquí suma recuerdos, compañía y momentos que importan. Entra y ficha tu jornada.</p></div>
+    <div class="story-foot">ConRecuerdos.ong · Madrid · Hecho con ♥</div>
+  </div>
+  <div class="login-panel"><form class="login-box" id="login-form"><div class="eyebrow"><i></i> Espacio del equipo</div><h2>Qué alegría verte</h2><p class="login-intro">Inicia sesión con la cuenta que te ha facilitado la asociación.</p><label class="field"><span>Correo electrónico</span><input id="login-email" name="email" type="email" autocomplete="username" required></label><label class="field"><span>Contraseña</span><input id="login-password" name="password" type="password" autocomplete="current-password" required></label><div class="login-error" id="login-error" role="alert" aria-live="polite"></div><button class="login-submit" id="login-submit" type="submit">Entrar a mi espacio <span aria-hidden="true">→</span></button><div class="login-hint"><span>Los fichajes se guardan en Supabase y solo tu cuenta puede consultar sus registros.</span></div><div class="login-signoff">Un día más haciendo que los recuerdos <b>sigan vivos.</b></div></form></div>
+</section>
+<div class="shell" id="app-shell" hidden>
+  <aside class="sidebar">
+    <a class="brand" href="#inicio" aria-label="ConRecuerdos, inicio">
+      <div class="brandmark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.1s-7.5-4.6-7.5-10A4.1 4.1 0 0 1 12 7.7a4.1 4.1 0 0 1 7.5 2.4c0 5.4-7.5 10-7.5 10Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.7 12.2h2l1.1-2.1 1.5 4 1-1.9h1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="brandcopy"><div class="brandname">Con<span>Recuerdos</span></div><div class="brandtag">ONG · CUIDAR ES RECORDAR</div></div>
+    </a>
+    <div class="nav-label">Espacio personal</div>
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="active" href="#inicio"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Mi jornada</span></a>
+      <a href="#actividad"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M8 2.8v3.5M16 2.8v3.5M3.5 9.5h17M8 13h3M8 16.5h5"/></svg><span>Mi calendario</span></a>
+      <a href="#actividad"><svg viewBox="0 0 24 24"><path d="M4 19.5h16M6.5 16V10M11.5 16V5M16.5 16v-3"/></svg><span>Mis horas</span></a>
+      <a href="#equipo"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.2 2.3-4.8 5.5-4.8s5 1.6 5.5 4.8M16 5.2a3.1 3.1 0 0 1 0 5.9M17 14.4c2.1.4 3.3 1.9 3.6 4.1"/></svg><span>Mi equipo</span><i class="counter">2</i></a>
+    </nav>
+    <div class="side-bottom">
+      <div class="help-card"><div class="help-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.8.9c0 1.8-2.4 2.2-2.4 4M12 17.4h.01" stroke-linecap="round"/></svg></div><b>¿Necesitas una mano?</b><p>Estamos aquí para ayudarte con lo que necesites.</p><a href="mailto:hola@conrecuerdos.org">Habla con el equipo →</a></div>
+      <div class="profile"><div class="avatar user-initials">LM</div><div class="profile-info"><b class="user-name">Lucía Martínez</b><span>Voluntaria · Madrid</span></div><div class="dots">···</div></div>
+    </div>
+  </aside>
+  <main id="inicio">
+    <header class="topbar"><div class="crumb">Mi espacio <span style="padding:0 7px;color:#c0c8c1">/</span> <strong>Mi jornada</strong></div><div class="top-actions"><button class="icon-btn" aria-label="Ayuda" title="Ayuda"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.8.9c0 1.8-2.4 2.2-2.4 4M12 17.4h.01"/></svg></button><button class="icon-btn" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i class="dot-alert"></i></button><div class="top-avatar user-initials">LM</div><button class="icon-btn" id="logout-btn" aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 4v16"/></svg></button></div></header>
+    <section class="page-head"><div><div class="eyebrow"><i></i> Tu tiempo también deja huella</div><h1>Hola, <span class="user-first-name">Lucía</span> <span aria-hidden="true">☀️</span></h1><p class="subhead">Un día más haciendo que los recuerdos sigan vivos.</p></div><div class="date-pill"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M8 2.8v3.5M16 2.8v3.5M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg><span id="today-date">Miércoles, 25 de noviembre</span></div></section>
+    <section class="grid" aria-label="Resumen de jornada">
+      <article class="card clock-card">
+        <div class="clock-label">La hora de aquí, en directo</div><div class="live-time" id="live-time">09:41<span>AM</span></div><div class="live-date" id="live-date">Madrid, España · CET (UTC+1)</div>
+        <div class="clock-divider"></div>
+        <div class="clock-footer"><div class="status" id="status"><i class="status-orb"></i><div><b id="status-text">Todavía no has empezado</b><small id="status-sub">Tu jornada está lista cuando tú lo estés</small></div></div><div class="clock-actions"><button class="pause-btn" id="pause-btn" disabled><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg> Iniciar pausa</button><button class="primary-btn" id="punch-btn"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 4v16"/></svg><span>Fichar entrada</span></button></div></div>
+        <div class="session-note" id="session-note">Al fichar, tu jornada quedará registrada automáticamente.</div>
+      </article>
+      <article class="card week-card" id="horas">
+        <div class="card-heading"><h2>Tu semana, con calma</h2><button type="button" id="week-range">Esta semana⌄</button></div>
+        <div class="week-total"><strong id="week-total">0 h 00 min</strong><span>de dedicación</span><span class="target">Objetivo <b id="week-target">35 h</b></span></div><div class="week-progress"><i id="week-progress-fill"></i></div>
+        <div class="chart" id="week-chart" aria-label="Horas registradas cada día de esta semana"></div><div class="week-foot"><span>Jornada prevista: 7 h al día</span><b id="goal-percent">0% del objetivo</b></div>
+      </article>
+    </section>
+    <section class="lower" id="actividad">
+      <article class="card activity-card"><div class="activity-head"><div><h2>Tu actividad de hoy</h2><div class="activity-summary" id="activity-summary">Miércoles · Madrid · 0 registros hoy</div></div><button class="link-btn" type="button" id="download-btn">Descargar informe ↓</button></div><div class="records" id="records"><div class="empty-records">Aún no hay registros. Tu primera hora empieza cuando tú quieras ✨</div></div></article>
+      <article class="card quote-card" id="equipo"><svg class="quote-sprig" width="45" height="45" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 39C25 35 36 22 40 7M15 34c-7-6-7-12-4-16 5 1 8 5 9 10m6-8c-1-7 2-12 7-14 4 4 4 9 1 15m-9 9c1-7 5-10 11-10 1 5-2 10-8 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="quote-mark">“</div><blockquote>El tiempo que regalas se queda para <em>siempre.</em></blockquote><div class="quote-by">Gracias por estar, <span class="user-first-name">Lucía</span>. 🌱</div></article>
+    </section>
+    <footer class="footer"><span>Hecho con <b>♥</b> para quienes cuidan los recuerdos.</span><span>ConRecuerdos.ong · Madrid</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>(() => {
+  let data={days:{}},timer,clockInterval,attendanceReady=false,attendanceLoading=false,attendanceSaving=false,activeUserId=null,attendanceError='';
+  const supabaseSettings=window.CON_RECUERDOS_SUPABASE||{};
+  let supabaseClient=null;
+  const $=id=>document.getElementById(id);
+  const btn=$( 'punch-btn' ),pauseBtn=$( 'pause-btn' );
+  const zone='Europe/Madrid';
+  const timeFmt=new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:zone});
+  const dayFmt=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:zone});
+  const dateKey=date=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date||new Date());const v=t=>p.find(x=>x.type===t).value;return v('year')+'-'+v('month')+'-'+v('day')};
+  const time=ts=>timeFmt.format(new Date(ts));
+  const duration=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+  const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function createDay(events=[]){
+    const day={events:events.map(event=>({type:String(event.type),at:Number(event.at)})),active:null,paused:false,breakStart:null,breakMs:0};
+    day.events.forEach(event=>{
+      if(event.type==='entrada'){day.active=event.at;day.paused=false;day.breakStart=null;day.breakMs=0}
+      else if(event.type==='pausa'&&day.active!==null){day.paused=true;day.breakStart=event.at}
+      else if(event.type==='fin-pausa'&&day.paused){day.breakMs+=event.at-day.breakStart;day.breakStart=null;day.paused=false}
+      else if(event.type==='salida'&&day.active!==null){if(day.paused)day.breakMs+=event.at-day.breakStart;day.active=null;day.paused=false;day.breakStart=null;day.breakMs=0}
+    });
+    return day
+  }
+  function current(){return data.days[dateKey()]||(data.days[dateKey()]=createDay())}
+  function showToast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),2600)}
+  function getDay(key){return data.days[key]||createDay()}
+  async function loadAttendanceData(){
+    const loadedDays={};
+    const pageSize=500;
+    let offset=0;
+    while(true){
+      const {data:rows,error}=await supabaseClient.from('attendance_days').select('work_date, events').order('work_date').range(offset,offset+pageSize-1);
+      if(error)throw error;
+      rows.forEach(row=>{loadedDays[row.work_date]=createDay(Array.isArray(row.events)?row.events:[])});
+      if(rows.length<pageSize)break;
+      offset+=rows.length
+    }
+    data={days:loadedDays}
+  }
+  function applyAttendanceRow(row){
+    if(!row?.work_date||!Array.isArray(row.events))throw new Error('Supabase devolvió un registro de fichaje no válido.');
+    data.days[row.work_date]=createDay(row.events)
+  }
+  function worked(day,now){
+    let start=null,paused=0,pauseAt=null,total=0;
+    (day.events||[]).slice().sort((a,b)=>a.at-b.at).forEach(e=>{
+      if(e.type==='entrada'){start=e.at;paused=0;pauseAt=null}
+      else if(e.type==='pausa'&&start!==null&&pauseAt===null)pauseAt=e.at;
+      else if(e.type==='fin-pausa'&&pauseAt!==null){paused+=e.at-pauseAt;pauseAt=null}
+      else if(e.type==='salida'&&start!==null){if(pauseAt!==null){paused+=e.at-pauseAt;pauseAt=null}total+=Math.max(0,e.at-start-paused);start=null;paused=0}
+    });
+    if(start!==null){const end=now||Date.now();total+=Math.max(0,end-start-paused-(pauseAt!==null?end-pauseAt:0))}
+    return total
+  }
+  function weekKeys(){
+    const today=dateKey(),p=today.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2],12),offset=(d.getDay()+6)%7;
+    d.setDate(d.getDate()-offset);
+    return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return dateKey(x)})
+  }
+  function initials(name){const p=name.trim().split(/\s+/);return ((p[0]||'')[0]+(p.length>1?p[p.length-1][0]:'')).toLocaleUpperCase('es')}
+  function drawChart(now){
+    const keys=weekKeys(),today=dateKey(now),vals=keys.map(k=>worked(getDay(k),now.getTime())),target=Number(data.targetHours)||35;
+    $('week-chart').innerHTML=keys.map((k,i)=>{const height=Math.min(100,Math.round(vals[i]/(7*3600000)*100)),d=new Date(k+'T12:00:00'),label=new Intl.DateTimeFormat('es-ES',{weekday:'short',timeZone:zone}).format(d).replace('.','');return '<div class="day"><div class="bar-wrap"><i class="bar '+(k===today?'today':k>today?'future':'')+'" style="height:'+height+'%" title="'+safe(label+': '+duration(vals[i]))+'"></i></div><label>'+safe(label)+'</label></div>'}).join('');
+    const total=vals.reduce((a,b)=>a+b,0),pct=Math.min(100,Math.floor(total/(target*3600000)*100));
+    $('week-total').textContent=duration(total);$('week-target').textContent=target+' h';$('week-progress-fill').style.width=pct+'%';$('goal-percent').textContent=pct+'% del objetivo'
+  }
+  function drawRecords(d){
+    const ev=d.events||[]; $('activity-summary').textContent=dayFmt.format(new Date()).replace(/^./,x=>x.toUpperCase())+' · Madrid · '+ev.length+' '+(ev.length===1?'registro':'registros')+' hoy';
+    if(!ev.length){$('records').innerHTML='<div class="empty-records">Aún no hay registros. Tu primera hora empieza cuando tú quieras ✨</div>';return}
+    $('records').innerHTML=ev.slice().reverse().map(e=>{const out=e.type==='salida',pause=e.type==='pausa'||e.type==='fin-pausa',title=e.type==='entrada'?'Entrada registrada':out?'Salida registrada':e.type==='pausa'?'Pausa iniciada':'Vuelta de pausa',icon=out?'<path d="M14 17l-5-5 5-5M9 12h12M3 4v16"/>':pause?'<path d="M8 5v14M16 5v14"/>':'<path d="M10 17l5-5-5-5M15 12H3M21 4v16"/>';return '<div class="record"><div class="record-icon '+(out?'out':'')+'"><svg viewBox="0 0 24 24">'+icon+'</svg></div><div class="record-main"><b>'+title+'</b><small>'+(pause?'Pausa · ':'')+'Sede de Madrid</small></div><div class="record-time">'+time(e.at)+'<small>'+time(e.at)+'</small></div></div>'}).join('')
+  }
+  function render(){
+    const d=current(),active=d.active,paused=d.paused,now=Date.now();
+    $('live-time').innerHTML=time(now)+'<span>Madrid</span>';
+    $('live-date').textContent='Madrid, España · '+(new Intl.DateTimeFormat('es-ES',{timeZone:zone,timeZoneName:'short'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName')?.value||'hora peninsular');
+    $('today-date').textContent=dayFmt.format(new Date());
+    $('status').classList.toggle('on',!!active&&!paused);
+    $('status-text').textContent=paused?'Estás en tu pausa':active?'Jornada en curso':'Todavía no has empezado';
+    $('status-sub').textContent=paused?'Tómate el tiempo que necesites':active?'Desde las '+time(active):'Tu jornada está lista cuando tú lo estés';
+    btn.querySelector('span').textContent=active?'Fichar salida':'Fichar entrada';
+    btn.querySelector('svg').innerHTML=active?'<path d="M14 17l-5-5 5-5M9 12h12M3 4v16"/>':'<path d="M10 17l5-5-5-5M15 12H3M21 4v16"/>';
+    btn.disabled=!attendanceReady||attendanceLoading||attendanceSaving;
+    pauseBtn.disabled=!attendanceReady||attendanceLoading||attendanceSaving||!active;
+    pauseBtn.innerHTML=paused?'<svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> Terminar pausa':'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg> Iniciar pausa';
+    $('session-note').textContent=attendanceError|| (attendanceLoading?'Cargando tus fichajes...':active?'Llevas '+duration(worked(d,now))+' en tu jornada'+(paused?' (pausa en curso).':'.'):'Al fichar, tu jornada quedará registrada automáticamente.');
+    drawRecords(d);drawChart(new Date(now))
+  }
+  async function recordAttendanceEvent(eventType,successMessage){
+    if(!attendanceReady||attendanceSaving)return;
+    attendanceSaving=true;
+    render();
+    try{
+      const {data:rows,error}=await supabaseClient.rpc('record_attendance_event',{p_event_type:eventType});
+      if(error)throw error;
+      const row=Array.isArray(rows)?rows[0]:rows;
+      applyAttendanceRow(row);
+      showToast(successMessage)
+    }catch(error){
+      console.error('No se pudo guardar el fichaje:',error);
+      showToast('No se pudo guardar el fichaje. Comprueba la conexión y la configuración de Supabase.')
+    }finally{
+      attendanceSaving=false;
+      render()
+    }
+  }
+  btn.addEventListener('click',()=>{const active=current().active;void recordAttendanceEvent(active?'salida':'entrada',active?'Salida registrada. Gracias por todo lo que aportas 💚':'¡Jornada en marcha! Gracias por estar aquí 🌱')});
+  pauseBtn.addEventListener('click',()=>{const d=current();if(!d.active)return;void recordAttendanceEvent(d.paused?'fin-pausa':'pausa',d.paused?'Pausa terminada. ¡Seguimos!':'Pausa iniciada. Tómate tu tiempo ☕')});
+  $('download-btn').addEventListener('click',()=>{const d=current();if(!d.events.length){showToast('Aún no tienes registros para descargar');return}const rows=['Fecha,Hora,Registro',...d.events.map(e=>dateKey(new Date(e.at))+','+time(e.at)+','+e.type)];const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='conrecuerdos-fichajes-'+dateKey()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);showToast('Informe descargado 📄')});
+  $('week-range').addEventListener('click',()=>showToast('Mostrando los registros reales de esta semana'));
+  async function setAuthenticatedUser(user){
+    if(!user){
+      activeUserId=null;
+      attendanceReady=false;
+      attendanceLoading=false;
+      attendanceSaving=false;
+      attendanceError='';
+      data={days:{}};
+      $('app-shell').hidden=true;
+      $('login-screen').hidden=false;
+      $('login-error').textContent='';
+      $('login-email').focus();
+      return
+    }
+    if(activeUserId===user.id&&(attendanceReady||attendanceLoading))return;
+    activeUserId=user.id;
+    attendanceReady=false;
+    attendanceLoading=true;
+    attendanceError='';
+    data={days:{}};
+    const name=String(user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Empleado').trim();
+    const parts=name.split(/\s+/);
+    document.querySelectorAll('.user-name').forEach(el=>el.textContent=name);
+    document.querySelectorAll('.user-first-name').forEach(el=>el.textContent=parts[0]);
+    document.querySelectorAll('.user-initials').forEach(el=>el.textContent=initials(name));
+    $('login-error').textContent='';
+    $('login-screen').hidden=true;
+    $('app-shell').hidden=false;
+    render();
+    try{
+      await loadAttendanceData();
+      if(activeUserId!==user.id)return;
+      attendanceReady=true
+    }catch(error){
+      if(activeUserId!==user.id)return;
+      console.error('No se pudieron cargar los fichajes:',error);
+      attendanceError='No se pudieron cargar tus fichajes de Supabase. Comprueba que la configuración SQL esté aplicada y recarga la página.'
+    }finally{
+      if(activeUserId===user.id)attendanceLoading=false
+    }
+    if(activeUserId!==user.id)return;
+    render();
+    if(!clockInterval)clockInterval=setInterval(render,15000)
+  }
+  $('logout-btn').addEventListener('click',async()=>{
+    if(!supabaseClient)return;
+    try{
+      const {error}=await supabaseClient.auth.signOut();
+      if(error)throw error
+    }catch(error){
+      console.error('No se pudo cerrar sesión:',error);
+      showToast('No se pudo cerrar sesión. Inténtalo de nuevo.')
+    }
+  });
+  $('login-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!supabaseClient)return;
+    const form=$('login-form'),submitButton=$('login-submit');
+    submitButton.disabled=true;
+    $('login-error').textContent='';
+    try{
+      const {data:sessionData,error}=await supabaseClient.auth.signInWithPassword({
+        email:$('login-email').value.trim(),
+        password:$('login-password').value
+      });
+      if(error)throw error;
+      if(!sessionData.user)throw new Error('Supabase no devolvió un usuario autenticado.');
+      form.reset();
+      void setAuthenticatedUser(sessionData.user)
+    }catch(error){
+      console.error('No se pudo iniciar sesión en fichajes:',error);
+      $('login-error').textContent='No se pudo iniciar sesión. Comprueba el correo y la contraseña o contacta con la asociación.'
+    }finally{
+      submitButton.disabled=false
+    }
+  });
+  async function initializeAuth(){
+    const submitButton=$('login-submit');
+    if(!supabaseSettings.url||!supabaseSettings.anonKey){
+      $('login-error').textContent='Falta configurar Supabase para habilitar el acceso.';
+      submitButton.disabled=true;
+      return
+    }
+    if(!window.supabase?.createClient){
+      $('login-error').textContent='No se pudo cargar Supabase. Comprueba tu conexión e inténtalo de nuevo.';
+      submitButton.disabled=true;
+      return
+    }
+    try{
+      supabaseClient=window.supabase.createClient(supabaseSettings.url,supabaseSettings.anonKey);
+      const {data:sessionData,error}=await supabaseClient.auth.getSession();
+      if(error)throw error;
+      if(sessionData.session)await setAuthenticatedUser(sessionData.session.user);
+      supabaseClient.auth.onAuthStateChange((_event,session)=>{
+        window.setTimeout(()=>{void setAuthenticatedUser(session?.user||null)},0)
+      })
+    }catch(error){
+      console.error('No se pudo inicializar la autenticación de fichajes:',error);
+      $('login-error').textContent='No se pudo conectar con Supabase. Inténtalo de nuevo más tarde.';
+      submitButton.disabled=true
+    }
+  }
+  initializeAuth();
+})();</script>
+</body>
+</html>
