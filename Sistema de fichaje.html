@@ -205,7 +205,7 @@
     attendanceLoading=true;
     attendanceError='';
     data={days:{}};
-    const name=String(user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Empleado').trim();
+    const name=String(user.user_metadata?.display_name||user.user_metadata?.full_name||user.user_metadata?.name||user.email||'Empleado').trim();
     const parts=name.split(/\s+/);
     document.querySelectorAll('.user-name').forEach(el=>el.textContent=name);
     document.querySelectorAll('.user-first-name').forEach(el=>el.textContent=parts[0]);
