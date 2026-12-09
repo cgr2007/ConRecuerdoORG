@@ -252,8 +252,11 @@
       });
       if(error)throw error;
       if(!sessionData.user)throw new Error('Supabase no devolvió un usuario autenticado.');
+      const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+      if(userError)throw userError;
+      if(!userData.user)throw new Error('Supabase no devolvió los datos actualizados del usuario.');
       form.reset();
-      void setAuthenticatedUser(sessionData.user)
+      await setAuthenticatedUser(userData.user)
     }catch(error){
       console.error('No se pudo iniciar sesión en fichajes:',error);
       $('login-error').textContent='No se pudo iniciar sesión. Comprueba el correo y la contraseña o contacta con la asociación.'
@@ -277,9 +280,14 @@
       supabaseClient=window.supabase.createClient(supabaseSettings.url,supabaseSettings.anonKey);
       const {data:sessionData,error}=await supabaseClient.auth.getSession();
       if(error)throw error;
-      if(sessionData.session)await setAuthenticatedUser(sessionData.session.user);
+      if(sessionData.session){
+        const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+        if(userError)throw userError;
+        if(!userData.user)throw new Error('Supabase no devolvió los datos actualizados del usuario.');
+        await setAuthenticatedUser(userData.user)
+      }
       supabaseClient.auth.onAuthStateChange((_event,session)=>{
-        window.setTimeout(()=>{void setAuthenticatedUser(session?.user||null)},0)
+        if(!session)window.setTimeout(()=>{void setAuthenticatedUser(null)},0)
       })
     }catch(error){
       console.error('No se pudo inicializar la autenticación de fichajes:',error);
