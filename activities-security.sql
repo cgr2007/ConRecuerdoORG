@@ -45,27 +45,21 @@ create policy "Anyone can read activities"
   to anon, authenticated
   using (true);
 
-create policy "Only the configured admin can add activities"
+create policy "Signed-in users can add activities"
   on public.activities
   for insert
   to authenticated
-  with check (
-    auth.uid() = '897430de-a3bb-44b5-bc77-7d5e607d6722'::uuid
-    and created_by = auth.uid()
-  );
+  with check (auth.uid() = created_by);
 
-create policy "Only the configured admin can update activities"
+create policy "Signed-in users can update activities"
   on public.activities
   for update
   to authenticated
-  using (auth.uid() = '897430de-a3bb-44b5-bc77-7d5e607d6722'::uuid)
-  with check (
-    auth.uid() = '897430de-a3bb-44b5-bc77-7d5e607d6722'::uuid
-    and created_by = auth.uid()
-  );
+  using (auth.uid() is not null)
+  with check (auth.uid() = created_by);
 
-create policy "Only the configured admin can delete activities"
+create policy "Signed-in users can delete activities"
   on public.activities
   for delete
   to authenticated
-  using (auth.uid() = '897430de-a3bb-44b5-bc77-7d5e607d6722'::uuid);
+  using (auth.uid() is not null);

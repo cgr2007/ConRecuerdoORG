@@ -113,11 +113,10 @@ function resetActivityForm() {
 }
 
 function setAuthenticated(user) {
-  const isAdmin = Boolean(user && user.id === adminUserId);
-  currentUser = isAdmin ? user : null;
-  loginPanel.hidden = isAdmin;
-  managementPanel.hidden = !isAdmin;
-  attendancePanel.hidden = !isAdmin;
+  currentUser = user;
+  loginPanel.hidden = Boolean(user);
+  managementPanel.hidden = !user;
+  attendancePanel.hidden = !user || user.id !== adminUserId;
 }
 
 function makeAttendanceRow(record) {
@@ -316,13 +315,6 @@ loginForm.addEventListener("submit", async (event) => {
     });
     if (error) throw error;
 
-    if (data.user.id !== adminUserId) {
-      await supabaseClient.auth.signOut();
-      setAuthenticated(null);
-      setStatus("Esta cuenta no tiene permisos para administrar la agenda.", true);
-      return;
-    }
-
     loginForm.reset();
     setAuthenticated(data.user);
     await loadActivities();
@@ -453,14 +445,9 @@ async function initializeAdmin() {
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
     if (data.session) {
-      if (data.session.user.id !== adminUserId) {
-        await supabaseClient.auth.signOut();
-        setStatus("Esta cuenta no tiene permisos para administrar la agenda.", true);
-      } else {
-        setAuthenticated(data.session.user);
-        await loadActivities();
-        await loadAttendanceRecords();
-      }
+      setAuthenticated(data.session.user);
+      await loadActivities();
+      await loadAttendanceRecords();
     }
 
     supabaseClient.auth.onAuthStateChange((event) => {
