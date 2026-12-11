@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f5ef" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="Acceso privado para gestionar las actividades de Con Recuerdos." />
+    <meta name="description" content="Acceso privado para gestionar actividades y consultar los fichajes del equipo de Con Recuerdos." />
     <title>Administración | Con Recuerdos</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,10 +13,14 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="styles.css?v=5" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+      integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+      crossorigin="anonymous"
+    ></script>
     <script src="supabase-config.js"></script>
-    <script src="admin.js?v=4" defer></script>
+    <script src="admin.js?v=6" defer></script>
   </head>
   <body class="admin-page">
     <a class="skip-link" href="#admin-content">Saltar al contenido</a>
@@ -31,7 +35,7 @@
     <main class="admin-main" id="admin-content">
       <p class="eyebrow">Acceso para el equipo</p>
       <h1>Gestionar <em>actividades.</em></h1>
-      <p class="admin-intro">Inicia sesión para publicar actividades en el calendario de Con Recuerdos.</p>
+      <p class="admin-intro">Inicia sesión con la cuenta administradora para gestionar actividades y consultar los fichajes del equipo.</p>
       <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>
 
       <section class="admin-card" id="login-panel" aria-labelledby="login-title">
@@ -93,6 +97,26 @@
           <button class="text-link admin-refresh" id="refresh-activities" type="button">Actualizar lista</button>
         </div>
         <ul class="admin-activity-list" id="admin-activities" aria-live="polite"></ul>
+      </section>
+
+      <section class="admin-card admin-attendance" id="attendance-panel" aria-labelledby="attendance-title" hidden>
+        <div class="admin-activity-heading">
+          <h2 id="attendance-title">Fichajes del equipo</h2>
+          <button class="text-link admin-refresh" id="refresh-attendance" type="button">Actualizar fichajes</button>
+        </div>
+        <p class="admin-field-hint" id="attendance-status" role="status" aria-live="polite"></p>
+        <div class="attendance-table-wrap">
+          <table class="attendance-table">
+            <thead>
+              <tr>
+                <th scope="col">Empleado</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Registros horarios</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-records"></tbody>
+          </table>
+        </div>
       </section>
     </main>
   </body>

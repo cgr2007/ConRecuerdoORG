@@ -230,6 +230,16 @@ h1 em, h2 em { color: var(--green); font-weight: 400; }
 .admin-activity-details > p:not(.admin-activity-date) { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .admin-delete { color: #9c422f; }
 .admin-activity-empty { padding: 16px 0; color: var(--muted); font-size: 12px; }
+.admin-attendance { min-width: 0; }
+.admin-attendance .admin-activity-heading { margin-bottom: 12px; }
+.attendance-table-wrap { overflow-x: auto; }
+.attendance-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+.attendance-table th, .attendance-table td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.attendance-table th { color: var(--muted); font-size: 10px; font-weight: 600; }
+.attendance-table td:first-child { min-width: 150px; }
+.attendance-table td:first-child strong, .attendance-table td:first-child small { display: block; }
+.attendance-table td:first-child small { margin-top: 4px; color: var(--muted); font-size: 10px; }
+.attendance-table td:last-child { min-width: 250px; line-height: 1.6; }
 .admin-refresh { padding: 8px 0; border: 0; background: transparent; cursor: pointer; }
 
 @media (min-width: 1500px) {

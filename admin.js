@@ -1,5 +1,8 @@
 const loginPanel = document.querySelector("#login-panel");
 const managementPanel = document.querySelector("#management-panel");
+const attendancePanel = document.querySelector("#attendance-panel");
+const attendanceStatus = document.querySelector("#attendance-status");
+const attendanceRecords = document.querySelector("#attendance-records");
 const adminStatus = document.querySelector("#admin-status");
 const loginForm = document.querySelector("#login-form");
 const activityForm = document.querySelector("#activity-form");
@@ -15,6 +18,7 @@ const saveActivityButton = document.querySelector("#save-activity");
 const cancelEditButton = document.querySelector("#cancel-edit");
 const supabaseSettings = window.CON_RECUERDOS_SUPABASE || {};
 const supabaseConfigured = Boolean(supabaseSettings.url && supabaseSettings.anonKey);
+const adminUserId = supabaseSettings.adminUserId || "";
 let supabaseClient = null;
 let currentUser = null;
 let editingActivity = null;
@@ -109,9 +113,81 @@ function resetActivityForm() {
 }
 
 function setAuthenticated(user) {
-  currentUser = user;
-  loginPanel.hidden = Boolean(user);
-  managementPanel.hidden = !user;
+  const isAdmin = Boolean(user && user.id === adminUserId);
+  currentUser = isAdmin ? user : null;
+  loginPanel.hidden = isAdmin;
+  managementPanel.hidden = !isAdmin;
+  attendancePanel.hidden = !isAdmin;
+}
+
+function makeAttendanceRow(record) {
+  const row = document.createElement("tr");
+  const employeeCell = document.createElement("td");
+  const employeeName = document.createElement("strong");
+  employeeName.textContent = record.display_name || record.email || "Empleado";
+  employeeCell.append(employeeName);
+
+  if (record.email) {
+    const employeeEmail = document.createElement("small");
+    employeeEmail.textContent = record.email;
+    employeeCell.append(employeeEmail);
+  }
+
+  const workDateCell = document.createElement("td");
+  workDateCell.textContent = new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${record.work_date}T00:00:00`));
+
+  const eventsCell = document.createElement("td");
+  const eventNames = {
+    entrada: "Entrada",
+    pausa: "Pausa",
+    "fin-pausa": "Fin de pausa",
+    salida: "Salida",
+  };
+  eventsCell.textContent = (record.events || [])
+    .map((event) => {
+      const eventTime = new Intl.DateTimeFormat("es-ES", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date(Number(event.at)));
+      return `${eventNames[event.type] || event.type}: ${eventTime}`;
+    })
+    .join(" · ");
+
+  row.append(employeeCell, workDateCell, eventsCell);
+  return row;
+}
+
+async function loadAttendanceRecords() {
+  if (!currentUser || currentUser.id !== adminUserId) return;
+
+  attendanceStatus.textContent = "Cargando fichajes...";
+  attendanceStatus.classList.remove("is-error");
+
+  try {
+    const { data, error } = await supabaseClient.rpc("get_all_attendance_days");
+    if (error) throw error;
+
+    if (data.length === 0) {
+      const emptyRow = document.createElement("tr");
+      const emptyCell = document.createElement("td");
+      emptyCell.colSpan = 3;
+      emptyCell.textContent = "Todavía no hay fichajes registrados.";
+      emptyRow.append(emptyCell);
+      attendanceRecords.replaceChildren(emptyRow);
+    } else {
+      attendanceRecords.replaceChildren(...data.map(makeAttendanceRow));
+    }
+
+    attendanceStatus.textContent = `${data.length} jornadas registradas.`;
+  } catch (error) {
+    console.error("No se pudieron cargar los fichajes del equipo:", error);
+    attendanceStatus.textContent = `No se pudieron cargar los fichajes: ${error.message}`;
+    attendanceStatus.classList.add("is-error");
+  }
 }
 
 function makeActivityItem(activity) {
@@ -240,9 +316,17 @@ loginForm.addEventListener("submit", async (event) => {
     });
     if (error) throw error;
 
+    if (data.user.id !== adminUserId) {
+      await supabaseClient.auth.signOut();
+      setAuthenticated(null);
+      setStatus("Esta cuenta no tiene permisos para administrar la agenda.", true);
+      return;
+    }
+
     loginForm.reset();
     setAuthenticated(data.user);
     await loadActivities();
+    await loadAttendanceRecords();
     setStatus("Sesión iniciada.");
   } catch (error) {
     console.error("No se pudo iniciar sesión o cargar las actividades:", error);
@@ -322,6 +406,8 @@ document.querySelector("#refresh-activities").addEventListener("click", async ()
   }
 });
 
+document.querySelector("#refresh-attendance").addEventListener("click", loadAttendanceRecords);
+
 document.querySelector("#sign-out").addEventListener("click", async () => {
   try {
     const { error } = await supabaseClient.auth.signOut();
@@ -367,8 +453,14 @@ async function initializeAdmin() {
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
     if (data.session) {
-      setAuthenticated(data.session.user);
-      await loadActivities();
+      if (data.session.user.id !== adminUserId) {
+        await supabaseClient.auth.signOut();
+        setStatus("Esta cuenta no tiene permisos para administrar la agenda.", true);
+      } else {
+        setAuthenticated(data.session.user);
+        await loadActivities();
+        await loadAttendanceRecords();
+      }
     }
 
     supabaseClient.auth.onAuthStateChange((event) => {
